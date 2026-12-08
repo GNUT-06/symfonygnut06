@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Entity\DecisionModeration;
 use App\Entity\Mission;
 use App\Entity\User;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -49,22 +50,26 @@ final class MissionModerationService
         Mission $mission,
         User $moderator
     ): void {
-        if (!$this->canPublish($mission)) {
-            throw new \DomainException(
-                'Cette mission ne remplit pas les conditions de publication.'
-            );
-        }
-
-        $mission->publish();
-
-        $decision = new DecisionModeration(
+        $this->executeWithLock(
             $mission,
-            $moderator,
-            DecisionModeration::DECISION_PUBLISH
-        );
+            function () use ($mission, $moderator): void {
+                if (!$this->canPublish($mission)) {
+                    throw new \DomainException(
+                        'Cette mission ne remplit pas les conditions de publication.'
+                    );
+                }
 
-        $this->entityManager->persist($decision);
-        $this->entityManager->flush();
+                $mission->publish();
+
+                $decision = new DecisionModeration(
+                    $mission,
+                    $moderator,
+                    DecisionModeration::DECISION_PUBLISH
+                );
+
+                $this->entityManager->persist($decision);
+            }
+        );
     }
 
     public function requestCorrection(
@@ -74,17 +79,21 @@ final class MissionModerationService
     ): void {
         $reason = $this->validateReason($reason);
 
-        $mission->requestCorrection();
-
-        $decision = new DecisionModeration(
+        $this->executeWithLock(
             $mission,
-            $moderator,
-            DecisionModeration::DECISION_REQUEST_CORRECTION,
-            $reason
-        );
+            function () use ($mission, $moderator, $reason): void {
+                $mission->requestCorrection();
 
-        $this->entityManager->persist($decision);
-        $this->entityManager->flush();
+                $decision = new DecisionModeration(
+                    $mission,
+                    $moderator,
+                    DecisionModeration::DECISION_REQUEST_CORRECTION,
+                    $reason
+                );
+
+                $this->entityManager->persist($decision);
+            }
+        );
     }
 
     public function withdraw(
@@ -94,17 +103,41 @@ final class MissionModerationService
     ): void {
         $reason = $this->validateReason($reason);
 
-        $mission->withdraw();
-
-        $decision = new DecisionModeration(
+        $this->executeWithLock(
             $mission,
-            $moderator,
-            DecisionModeration::DECISION_WITHDRAW,
-            $reason
-        );
+            function () use ($mission, $moderator, $reason): void {
+                $mission->withdraw();
 
-        $this->entityManager->persist($decision);
-        $this->entityManager->flush();
+                $decision = new DecisionModeration(
+                    $mission,
+                    $moderator,
+                    DecisionModeration::DECISION_WITHDRAW,
+                    $reason
+                );
+
+                $this->entityManager->persist($decision);
+            }
+        );
+    }
+
+    private function executeWithLock(
+        Mission $mission,
+        callable $action
+    ): void {
+        $this->entityManager
+            ->getConnection()
+            ->transactional(
+                function () use ($mission, $action): void {
+                    $this->entityManager->refresh(
+                        $mission,
+                        LockMode::PESSIMISTIC_WRITE
+                    );
+
+                    $action();
+
+                    $this->entityManager->flush();
+                }
+            );
     }
 
     private function validateReason(string $reason): string
