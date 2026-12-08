@@ -7,6 +7,7 @@ use App\Entity\User;
 use App\Form\CompanyRegistrationType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -51,22 +52,26 @@ final class CompanyRegistrationController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                $entityManager->persist($compteEntreprise);
+                $entityManager->flush();
 
-            $entityManager->persist($compteEntreprise);
+                $this->addFlash(
+                    'success',
+                    'Votre demande de création de compte entreprise a été enregistrée avec succès.'
+                );
 
+                return $this->redirectToRoute('company_registration_status' );
+           
+             } catch (UniqueConstraintViolationException $exception) {
+                $this->addFlash(
+                    'info',
+                    'Une demande de création de compte entreprise existe déjà. Vous avez été redirigé vers son suivi.'
+                );
 
-            $entityManager->flush();
-
-            $this->addFlash(
-                'success',
-                'Votre demande de création de compte entreprise a été enregistrée avec succès.'
-            );
-
-            return $this->redirectToRoute(
-                'company_registration_status'
-            );
+                return $this->redirectToRoute('company_registration_status');
+            }
         }
-
         return $this->render(
             'company_registration/form.html.twig',
             [
