@@ -64,6 +64,7 @@ class AdminUserController extends AbstractController
         EntityManagerInterface $entityManager,
         int $id
     ): Response {
+        // Vérifier le token CSRF
         $token = $request->request->getString('_token');
 
         if (!$this->isCsrfTokenValid('promote_user' . $id, $token)) {
@@ -81,6 +82,7 @@ class AdminUserController extends AbstractController
                 'Utilisateur introuvable.'
             );
         }
+        // Mettre à jour le rôle de l'utilisateur
 
         $roles = $user->getRoles();
 
@@ -99,6 +101,8 @@ class AdminUserController extends AbstractController
                 return $this->redirectToRoute('app_admin_user');
             }
 
+            // Rétrograder en conservant les autres rôles de l'utilisateur
+
             $roles = array_values(
                 array_filter(
                     $roles,
@@ -112,6 +116,7 @@ class AdminUserController extends AbstractController
                 'Utilisateur rétrogradé.'
             );
         } else {
+            // Promouvoir
             $roles[] = 'ROLE_ADMIN';
 
             $this->addFlash(
@@ -123,6 +128,8 @@ class AdminUserController extends AbstractController
         $user->setRoles($roles);
 
         $entityManager->flush();
+
+        // Rediriger vers la liste des utilisateurs après la mise à jour
 
         return $this->redirectToRoute('app_admin_user');
     }
@@ -183,6 +190,8 @@ class AdminUserController extends AbstractController
             return $this->redirectToRoute('app_admin_user');
         }
 
+        // Supprimer les demandes de réinitialisation de mot de passe liées
+
         $resetPasswordRequests = $entityManager
             ->getRepository(ResetPasswordRequest::class)
             ->findBy(['user' => $id]);
@@ -190,7 +199,7 @@ class AdminUserController extends AbstractController
         foreach ($resetPasswordRequests as $resetRequest) {
             $entityManager->remove($resetRequest);
         }
-
+        // Ensuite, supprimer l'utilisateur
         $entityManager->remove($user);
 
         $entityManager->flush();

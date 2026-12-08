@@ -29,7 +29,6 @@ class VerifiedEmailUserChecker implements UserCheckerInterface
 
         try {
             $this->emailService->sendConfirmationEmail($user);
-
             $message = 'Votre compte n\'est pas encore vérifié. Un nouveau lien de validation vient de vous être envoyé par email.';
         } catch (\Throwable $exception) {
             $this->logger->error('Erreur renvoi email de confirmation pendant la connexion', [
