@@ -13,6 +13,7 @@ use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\MissionExpirationService;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/entreprise/missions', name: 'entreprise_mission_')]
@@ -27,10 +28,13 @@ final class EntrepriseMissionController extends AbstractController
 
     #[Route('', name: 'index', methods: ['GET'])]
     public function index(
-        EntityManagerInterface $entityManager
+        EntityManagerInterface $entityManager,
+        MissionExpirationService $missionExpirationService
     ): Response {
         $compte = $this->getCompteEntreprise($entityManager);
-
+    
+        $missionExpirationService->expireOutdatedMissions();
+    
         $missions = $entityManager
             ->getRepository(Mission::class)
             ->findBy(
@@ -40,11 +44,11 @@ final class EntrepriseMissionController extends AbstractController
                     'id' => 'DESC',
                 ]
             );
-
+    
         $editableStatuses = $compte->isApproved()
             ? self::EDITABLE_STATUSES
             : [Mission::STATUS_DRAFT];
-
+    
         return $this->render('entreprise_mission/index.html.twig', [
             'compte' => $compte,
             'missions' => $missions,
