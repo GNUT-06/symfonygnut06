@@ -13,8 +13,14 @@
 {% endblock %}
 
 {% block body %}
-{% set totalMissions = missions|length %}
 {% set modalityLabels = {'distance': 'À distance', 'sur_place': 'Sur place', 'hybride': 'Hybride'} %}
+{% set filterOptions = {
+    'all': 'Toutes',
+    'en_attente': 'En attente',
+    'publiee': 'Publiées',
+    'a_corriger': 'À corriger',
+    'other': 'Autres statuts'
+} %}
 
 <div class="admin-mission-page">
     <div class="dashboard-container">
@@ -69,25 +75,38 @@
                     <h2 class="content-title" id="missions-list-title"><i class="bi bi-list-task" aria-hidden="true"></i> Liste des missions</h2>
                     <p class="content-description">Retrouvez les missions et accédez aux dossiers de modération.</p>
                 </div>
-                <span class="result-count" data-results-count role="status" aria-live="polite" aria-atomic="true">{{ totalMissions }} résultat{{ totalMissions > 1 ? 's' : '' }}</span>
+                <span class="result-count" data-results-count role="status" aria-live="polite" aria-atomic="true">{{ total }} résultat{{ total > 1 ? 's' : '' }}</span>
             </div>
+
             <div class="toolbar">
-                <div class="search-wrapper">
-                    <label for="mission-search" class="visually-hidden">Rechercher une mission</label>
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    <input type="search" id="mission-search" class="search-input" placeholder="Mission, entreprise, domaine..." autocomplete="off" data-mission-search>
-                </div>
-                <div class="filter-group" aria-label="Filtrer les missions">
-                    <button type="button" class="filter-button active" data-mission-filter="all" aria-pressed="true">Toutes</button>
-                    <button type="button" class="filter-button" data-mission-filter="en_attente" aria-pressed="false">En attente</button>
-                    <button type="button" class="filter-button" data-mission-filter="publiee" aria-pressed="false">Publiées</button>
-                    <button type="button" class="filter-button" data-mission-filter="a_corriger" aria-pressed="false">À corriger</button>
-                    <button type="button" class="filter-button" data-mission-filter="other" aria-pressed="false">Autres statuts</button>
-                </div>
+                <form action="{{ path('admin_mission_index') }}" method="get" role="search" class="d-flex align-items-center flex-wrap gap-2">
+                    <input type="hidden" name="statut" value="{{ statusFilter }}">
+                    <div class="search-wrapper">
+                        <label for="mission-search" class="visually-hidden">Rechercher une mission</label>
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search" id="mission-search" name="q" class="search-input" value="{{ search }}" maxlength="100" placeholder="Mission ou entreprise..." autocomplete="off" data-mission-search>
+                    </div>
+                    <button type="submit" class="filter-button">Rechercher</button>
+                </form>
+
+                <nav class="filter-group" aria-label="Filtrer les missions">
+                    {% for value, label in filterOptions %}
+                        <a
+                            href="{{ path('admin_mission_index', {'statut': value, 'q': search}) }}"
+                            class="filter-button{{ statusFilter == value ? ' active' : '' }}"
+                            data-mission-filter="{{ value }}"
+                            {% if statusFilter == value %}aria-current="page"{% endif %}
+                        >{{ label }}</a>
+                    {% endfor %}
+                </nav>
             </div>
 
             {% if missions is empty %}
-                <div class="empty-state"><div class="empty-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></div><h3 class="empty-title">Aucune mission enregistrée</h3><p class="empty-description">Les missions déposées par les entreprises apparaîtront ici dès leur création.</p></div>
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-briefcase" aria-hidden="true"></i></div>
+                    <h3 class="empty-title">{{ totalMissions == 0 ? 'Aucune mission enregistrée' : 'Aucun résultat' }}</h3>
+                    <p class="empty-description">{{ totalMissions == 0 ? 'Les missions déposées par les entreprises apparaîtront ici dès leur création.' : 'Aucune mission ne correspond à votre recherche. Essayez un autre mot-clé ou modifiez le filtre.' }}</p>
+                </div>
             {% else %}
                 <div class="missions-table-wrap">
                     <div class="table-responsive">
@@ -111,7 +130,9 @@
                                     <tr data-mission-row data-status="{{ mission.statut }}">
                                         <td>
                                             <span class="mission-title">{{ mission.titre ?: 'Mission sans titre' }}</span>
-                                            {% if mission.description %}<span class="mission-table-excerpt">{{ mission.description|striptags|slice(0, 100) }}{% if mission.description|striptags|length > 100 %}…{% endif %}</span>{% endif %}
+                                            {% if mission.description %}
+                                                <span class="mission-table-excerpt">{{ mission.description|striptags|slice(0, 100) }}{% if mission.description|striptags|length > 100 %}…{% endif %}</span>
+                                            {% endif %}
                                         </td>
                                         <td>{{ mission.compteEntreprise.raisonSociale }}</td>
                                         <td>{{ mission.domaine ?: '—' }}</td>
@@ -131,59 +152,41 @@
                         </table>
                     </div>
                 </div>
-                <div class="empty-state" data-no-results hidden>
-                    <div class="empty-icon"><i class="bi bi-search" aria-hidden="true"></i></div>
-                    <h3 class="empty-title">Aucun résultat</h3>
-                    <p class="empty-description">Aucune mission ne correspond à votre recherche. Essayez un autre mot-clé ou modifiez le filtre.</p>
-                </div>
+            {% endif %}
+
+            {% if totalPages > 1 %}
+                <nav aria-label="Pagination des missions" class="d-flex justify-content-center align-items-center flex-wrap gap-2 mt-4">
+                    {% if page > 1 %}
+                        <a class="filter-button" href="{{ path('admin_mission_index', {'q': search, 'statut': statusFilter, 'page': page - 1}) }}">← Précédent</a>
+                    {% endif %}
+
+                    <a class="filter-button{{ page == 1 ? ' active' : '' }}" href="{{ path('admin_mission_index', {'q': search, 'statut': statusFilter, 'page': 1}) }}" {% if page == 1 %}aria-current="page"{% endif %}>1</a>
+
+                    {% set firstMiddlePage = max(2, page - 2) %}
+                    {% set lastMiddlePage = min(totalPages - 1, page + 2) %}
+
+                    {% if firstMiddlePage > 2 %}
+                        <span aria-hidden="true">…</span>
+                    {% endif %}
+
+                    {% if firstMiddlePage <= lastMiddlePage %}
+                        {% for number in firstMiddlePage..lastMiddlePage %}
+                            <a class="filter-button{{ page == number ? ' active' : '' }}" href="{{ path('admin_mission_index', {'q': search, 'statut': statusFilter, 'page': number}) }}" {% if page == number %}aria-current="page"{% endif %}>{{ number }}</a>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if lastMiddlePage < totalPages - 1 %}
+                        <span aria-hidden="true">…</span>
+                    {% endif %}
+
+                    <a class="filter-button{{ page == totalPages ? ' active' : '' }}" href="{{ path('admin_mission_index', {'q': search, 'statut': statusFilter, 'page': totalPages}) }}" {% if page == totalPages %}aria-current="page"{% endif %}>{{ totalPages }}</a>
+
+                    {% if page < totalPages %}
+                        <a class="filter-button" href="{{ path('admin_mission_index', {'q': search, 'statut': statusFilter, 'page': page + 1}) }}">Suivant →</a>
+                    {% endif %}
+                </nav>
             {% endif %}
         </section>
     </div>
 </div>
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const page = document.querySelector('.admin-mission-page');
-    if (!page) return;
-    const searchInput = page.querySelector('[data-mission-search]');
-    const filterButtons = Array.from(page.querySelectorAll('[data-mission-filter]'));
-    const missionRows = Array.from(page.querySelectorAll('[data-mission-row]'));
-    const resultsCount = page.querySelector('[data-results-count]');
-    const noResults = page.querySelector('[data-no-results]');
-    let activeFilter = 'all';
-
-    function normalizeText(value) {
-        return value.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    }
-
-    function updateMissions() {
-        const query = searchInput ? normalizeText(searchInput.value.trim()) : '';
-        let visibleCount = 0;
-        missionRows.forEach(function (row) {
-            const status = row.dataset.status;
-            const matchesStatus = activeFilter === 'all' ||
-                (activeFilter === 'other' ? !['en_attente', 'publiee', 'a_corriger'].includes(status) : status === activeFilter);
-            const visible = matchesStatus && normalizeText(row.textContent).includes(query);
-            row.hidden = !visible;
-            if (visible) visibleCount++;
-        });
-        if (resultsCount) resultsCount.textContent = visibleCount + ' résultat' + (visibleCount > 1 ? 's' : '');
-        if (noResults) noResults.hidden = visibleCount > 0;
-    }
-
-    filterButtons.forEach(function (button) {
-        button.addEventListener('click', function () {
-            activeFilter = button.dataset.missionFilter;
-            filterButtons.forEach(function (item) {
-                const isActive = item === button;
-                item.classList.toggle('active', isActive);
-                item.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-            });
-            updateMissions();
-        });
-    });
-    if (searchInput) searchInput.addEventListener('input', updateMissions);
-    updateMissions();
-});
-</script>
 {% endblock %}
