@@ -20,10 +20,9 @@ class HelloAssoApiService
  */
     public function makeApiCall(string $url, array $headers = [], string $method = 'GET'): mixed
     {
-        $bearerToken = $this->helloAssoAuthService->getToken();
-        $authorization = "Bearer " . $bearerToken;
-        $headers['authorization'] = $authorization;
         try {
+            $bearerToken = $this->helloAssoAuthService->getToken();
+            $headers['authorization'] = 'Bearer ' . $bearerToken;
             $response = $this->client->request($method, $url, [
                 'headers' => $headers,
             ]);

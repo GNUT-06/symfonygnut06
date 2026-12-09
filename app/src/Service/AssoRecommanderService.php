@@ -39,32 +39,21 @@ class AssoRecommanderService
     }
 
     public function updateAssoRecommanderFromApi(AssoRecommander $assoRecommander) :AssoRecommander|string    {
-        // $assos = $this->entityManager->getRepository(AssoRecommander::class)->findAll();
+        $url = "/v5/organizations/{$assoRecommander->getOrganizationSlug()}";
+        $data = $this->helloAssoApiService->makeApiCall($url);
 
-        // foreach ($assos as $asso) {
-            $url = "/v5/organizations/{$assoRecommander->getOrganizationSlug()}";
-            $data = $this->helloAssoApiService->makeApiCall($url);
+        if (!is_array($data) || $data === []) {
+            return 'Impossible de récupérer les données HelloAsso pour le moment.';
+        }
 
-            // $assoRecommander = $asso;
-            if ($data) {
-                if($this->isDataChanged($assoRecommander, $data) === true)
-                $assoRecommander->fillFromApiData($data);
-                $assoRecommander->setUpdatedAt(new \DateTime());
-               
-                // Ici, vous pouvez persister $assoRecommander avec EntityManager si nécessaire
-                // dd($assoRecommander);
-                $this->entityManager->persist($assoRecommander);
-                $this->entityManager->flush();
-                return $assoRecommander;
-            } else  if ($this->isDataChanged($assoRecommander, $data) === false) {
-                return "Pas de mise à jour requis pour le moment";
-            } else {
-                return "Pas de données à changés";
-            }
-        // }
+        if ($this->isDataChanged($assoRecommander, $data) === true) {
+            $assoRecommander->fillFromApiData($data);
+        }
+        $assoRecommander->setUpdatedAt(new \DateTime());
+        $this->entityManager->persist($assoRecommander);
+        $this->entityManager->flush();
 
-
-        // return null;
+        return $assoRecommander;
     }
     
     /**
