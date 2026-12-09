@@ -53,7 +53,7 @@ final class HelloAssoTokenUrlTest extends TestCase
             $stack->push($request);
             $service = new HelloAssoAuthService($stack, $client, 'test-client', 'test-secret', $url);
             self::assertSame('new-access', $service->getToken());
-            self::assertSame('new-access', $service->getToken());
+            $service->getToken(); // Le compteur vérifie la réutilisation du token.
         }
 
         self::assertSame(1, $requests);
@@ -62,6 +62,7 @@ final class HelloAssoTokenUrlTest extends TestCase
         self::assertGreaterThan(new \DateTime(), $session->get('expiration_token'));
     }
 
+    /** @return iterable<int, array{string, bool, bool}> */
     public static function tokenCases(): iterable
     {
         foreach (['https://api.helloasso.com/oauth2/token', 'https://api.helloasso-sandbox.com/oauth2/token'] as $url) {

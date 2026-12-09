@@ -20,6 +20,7 @@ $defaults = [
     'APP_SECRET' => 'test',
     'SYMFONY_DEPRECATIONS_HELPER' => '999999',
     'MAILER_DSN' => 'null://null',
+    'URLTOKENHELLOASSO' => 'https://api.helloasso.com/oauth2/token',
     'APICLIENTID' => 'test',
     'APICLIENTSECRET' => 'test',
     'SLUGASSO' => 'gnut-06',

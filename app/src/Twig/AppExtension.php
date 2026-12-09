@@ -79,7 +79,7 @@ class AppExtension extends AbstractExtension
     public function getEventsAssoRecommender(string $organizationSlug, string $formTypes): int
     {
         try {
-            $url = "https://api.helloasso.com/v5/organizations/{$organizationSlug}/forms?formTypes={$formTypes}&states=Public";
+            $url = "/v5/organizations/{$organizationSlug}/forms?formTypes={$formTypes}&states=Public";
 
             $data_forms = $this->helloAssoApiService->makeApiCall($url);
 

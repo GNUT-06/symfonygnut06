@@ -13,7 +13,8 @@ framework:
     http_client:
         scoped_clients:
             helloasso.client:
-                base_uri: 'https://api.helloasso.com'
+                # Extraire l’origine de l’URL OAuth, sans le chemin /oauth2/token.
+                base_uri: '%env(key:scheme:url:URLTOKENHELLOASSO)%://%env(key:host:url:URLTOKENHELLOASSO)%'
     # Note that the session will be started ONLY if you read or write from it.
     #session: true
     session:

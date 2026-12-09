@@ -18,7 +18,7 @@ class AssoRecommanderService
 
     public function createdAssoRecommanderFromApi(string $organizationSlug) :?AssoRecommander
     {
-        $url = "https://api.helloasso.com/v5/organizations/{$organizationSlug}";
+        $url = "/v5/organizations/{$organizationSlug}";
         $data = $this->helloAssoApiService->makeApiCall($url);
 
         if ($data) {
@@ -42,7 +42,7 @@ class AssoRecommanderService
         // $assos = $this->entityManager->getRepository(AssoRecommander::class)->findAll();
 
         // foreach ($assos as $asso) {
-            $url = "https://api.helloasso.com/v5/organizations/{$assoRecommander->getOrganizationSlug()}";
+            $url = "/v5/organizations/{$assoRecommander->getOrganizationSlug()}";
             $data = $this->helloAssoApiService->makeApiCall($url);
 
             // $assoRecommander = $asso;

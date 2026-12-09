@@ -72,7 +72,7 @@ class AssoRecommanderController extends AbstractController
     #[Route('/events/{organizationSlug}/{formTypes}/{page}', name: 'app_asso_evenements', defaults: ['page' => 1, 'formTypes' => 'Event'])]
     public function evenementsAssoRecommander(string $organizationSlug, int $page, string $formTypes, DataFilterAndPaginator $dataFilterAndPaginator): Response
     {
-        $url = "https://api.helloasso.com/v5/organizations/{$organizationSlug}/forms?formTypes={$formTypes}";
+        $url = "/v5/organizations/{$organizationSlug}/forms?formTypes={$formTypes}";
     
         $data_forms = $this->helloAssoApiService->makeApiCall($url);
         if ($formTypes === 'Event') {
@@ -98,7 +98,7 @@ class AssoRecommanderController extends AbstractController
     #[Route('/detail/{organizationSlug}/{formType}/{formSlug}', name: 'app_asso_recommander_detail')]
     public function detailAssoRecommander(string $organizationSlug, string $formType, string $formSlug): Response
     {
-        $url = "https://api.helloasso.com/v5/organizations/{$organizationSlug}/forms/{$formType}/{$formSlug}/public";
+        $url = "/v5/organizations/{$organizationSlug}/forms/{$formType}/{$formSlug}/public";
         $data_form = $this->helloAssoApiService->makeApiCall($url);
         
         return $this->render('asso_recommander/detailsEvent.html.twig', [
@@ -110,7 +110,7 @@ class AssoRecommanderController extends AbstractController
     #[Route('/asso/recommander/fiche/{organizationSlug}', name: 'app_asso_recommander_fiche')]
     public function ficheAssoRecommander(string $organizationSlug): Response
     {
-        $url = "https://api.helloasso.com/v5/organizations/{$organizationSlug}";
+        $url = "/v5/organizations/{$organizationSlug}";
         $data = $this->helloAssoApiService->makeApiCall($url);
 
         return $this->render('asso_recommander/fiche.html.twig', [
