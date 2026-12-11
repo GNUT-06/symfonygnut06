@@ -23,7 +23,9 @@ docker exec symfony_asso php vendor/bin/phpunit --testsuite=Functional
 docker exec symfony_asso php -d xdebug.mode=coverage vendor/bin/phpunit --coverage-html var/coverage
 ```
 
-Test env variables live in [`app/.env.test`](../app/.env.test).
+Test env variables and dummy credentials live in [`app/.env.test`](../app/.env.test).
+The test workflow sets `APP_ENV=test` for all jobs, including PHPStan, before Composer runs Symfony auto-scripts.
+MySQL container initialization variables remain in the workflow.
 
 ### Test database (`gnut06_test`)
 
@@ -32,7 +34,7 @@ PHPUnit uses **`DATABASE_URL_TEST`** only (see `config/packages/doctrine.yaml` `
 | Environment  | `DATABASE_URL` (app) | `DATABASE_URL_TEST` (PHPUnit)                          |
 | ------------ | -------------------- | ------------------------------------------------------ |
 | Docker       | `mysql://…/gnut06`   | `mysql://…/gnut06_test` (set in `docker-compose.yaml`) |
-| CI           | —                    | `gnut06_test` (GitHub Actions `env`)                   |
+| CI           | —                    | `gnut06_test` (`.env.test`)                   |
 | Host machine | `.env`               | `.env.test` (`127.0.0.1`)                              |
 
 **First-time setup (existing MySQL volume):** the init script in `docker/mysql/init/` runs only on a fresh MySQL container. Create the test DB once:
