@@ -12,3 +12,4 @@ services:
             $client: '@helloasso.client'
             $apiClientId: 'test_client_id'
             $apiClientSecret: 'test_client_secret'
+            $helloAssoTokenUrl: '%env(string:URLTOKENHELLOASSO)%'

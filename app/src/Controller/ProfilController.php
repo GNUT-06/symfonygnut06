@@ -79,7 +79,7 @@ class ProfilController extends AbstractController
         }
 
         $page = max(1, $request->query->getInt('page', 1));
-        $url = "https://api.helloasso.com/v5/organizations/{$this->slugAsso}/items?userSearchKey=" . $userEmail . "&pageIndex=" . $page . "&pageSize=4&withDetails=false&sortOrder=Desc&sortField=Date&itemStates=Processed&withCount=true";
+        $url = "/v5/organizations/{$this->slugAsso}/items?userSearchKey=" . $userEmail . "&pageIndex=" . $page . "&pageSize=4&withDetails=false&sortOrder=Desc&sortField=Date&itemStates=Processed&withCount=true";
 
         $data_items = $this->makeSafeHelloAssoCall($url);
         
@@ -131,7 +131,7 @@ class ProfilController extends AbstractController
         $pageSize = 4;
         $sortOrder = "Desc";
         $sortField = "Date";
-        $url = "https://api.helloasso.com/v5/organizations/{$this->slugAsso}/$base?userSearchKey=$userEmail&pageIndex=$page&pageSize=$pageSize&withDetails=false&sortOrder=$sortOrder&sortField=$sortField&withCount=true";
+        $url = "/v5/organizations/{$this->slugAsso}/$base?userSearchKey=$userEmail&pageIndex=$page&pageSize=$pageSize&withDetails=false&sortOrder=$sortOrder&sortField=$sortField&withCount=true";
     
         if ('orders' === $type) {
             $url .= "&itemStates=Processed";
