@@ -11,6 +11,10 @@ concurrency:
   group: tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Select .env.test before Composer runs Symfony auto-scripts.
+env:
+  APP_ENV: test
+
 jobs:  
   phpstan:
     name: PHPStan and Composer Audit
@@ -108,30 +112,6 @@ jobs:
           --health-timeout=5s
           --health-retries=10
 
-    env:
-      APP_ENV: test
-      APP_SECRET: ci_test_secret_not_for_production
-      DATABASE_URL_TEST: mysql://root:root@127.0.0.1:3306/gnut06_test?serverVersion=5.7&charset=utf8mb4
-      MAILER_DSN: null://null
-      MESSENGER_TRANSPORT_DSN: doctrine://default?auto_setup=0
-      APICLIENTID: test
-      APICLIENTSECRET: test
-      SLUGASSO: test
-      GNUT06MAPAPI: test
-      APIMAPGEOCODING: test
-      APIMAILJET: test
-      APIMAILJETSECRET: test
-      SECRETOHME: test
-      APIFRAMEVR: test
-      NOCAPTCHA_SECRET: test
-      NOCAPTCHA_SITEKEY: test
-      GOOGLE_CLIENT_ID: test
-      GOOGLE_CLIENT_SECRET: test
-      GOOGLE_REDIRECT_URI: http://localhost/connect/google/check
-      AZURE_CLIENT_ID: test
-      AZURE_CLIENT_SECRET: test
-      HELLOASSO_WEBHOOK_SECRET: test-webhook-secret
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -215,30 +195,6 @@ jobs:
           --health-interval=10s
           --health-timeout=5s
           --health-retries=10
-
-    env:
-      APP_ENV: test
-      APP_SECRET: ci_test_secret_not_for_production
-      DATABASE_URL_TEST: mysql://root:root@127.0.0.1:3306/gnut06_test?serverVersion=5.7&charset=utf8mb4
-      MAILER_DSN: null://null
-      MESSENGER_TRANSPORT_DSN: doctrine://default?auto_setup=0
-      APICLIENTID: test
-      APICLIENTSECRET: test
-      SLUGASSO: test
-      GNUT06MAPAPI: test
-      APIMAPGEOCODING: test
-      APIMAILJET: test
-      APIMAILJETSECRET: test
-      SECRETOHME: test
-      APIFRAMEVR: test
-      NOCAPTCHA_SECRET: test
-      NOCAPTCHA_SITEKEY: test
-      GOOGLE_CLIENT_ID: test
-      GOOGLE_CLIENT_SECRET: test
-      GOOGLE_REDIRECT_URI: http://localhost/connect/google/check
-      AZURE_CLIENT_ID: test
-      AZURE_CLIENT_SECRET: test
-      HELLOASSO_WEBHOOK_SECRET: test-webhook-secret
 
     steps:
       - name: Checkout
