@@ -360,3 +360,12 @@ input:focus {
         transform: none !important;
     }
 }
+
+/* Fiche profil TIH (details et intranet/details) */
+.tih-profile-card {
+    top: 1rem;
+}
+
+.tih-profile-photo {
+    max-height: 400px;
+}
