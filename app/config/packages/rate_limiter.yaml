@@ -1,0 +1,14 @@
+framework:
+    lock:
+        password_login: 'flock'
+    rate_limiter:
+        password_login_by_account_and_ip:
+            policy: fixed_window
+            limit: 5
+            interval: '1 minute'
+            lock_factory: 'lock.password_login.factory'
+        password_login_by_ip:
+            policy: fixed_window
+            limit: 25
+            interval: '1 minute'
+            lock_factory: 'lock.password_login.factory'
