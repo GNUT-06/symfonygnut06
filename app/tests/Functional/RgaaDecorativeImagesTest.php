@@ -39,16 +39,17 @@ class RgaaDecorativeImagesTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
 
-        foreach ([
-            'immersion-decouverte.webp',
-            'mask.svg',
-            'benevoles-3.webp',
-            'benevoles-2.webp',
-            'benevoles-1.webp',
-        ] as $filename) {
+        foreach (['immersion-decouverte.webp', 'mask.svg'] as $filename) {
             $this->assertDecorativeImage(
                 $crawler,
                 sprintf('main img[src$="/images/webp/%s"]', $filename)
+            );
+        }
+
+        foreach (['action-aines', 'action-hopitaux', 'action-immersion'] as $headingId) {
+            $this->assertDecorativeImage(
+                $crawler,
+                sprintf('main li[aria-labelledby="%s"] img.card-img-top[src]', $headingId)
             );
         }
     }
