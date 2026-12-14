@@ -39,7 +39,7 @@ class RgaaDecorativeImagesTest extends WebTestCase
 
         $this->assertResponseIsSuccessful();
 
-        foreach (['immersion-decouverte.webp', 'mask.svg'] as $filename) {
+        foreach (['immersion-decouverte-gnut06.webp', 'mask.svg'] as $filename) {
             $this->assertDecorativeImage(
                 $crawler,
                 sprintf('main img[src$="/images/webp/%s"]', $filename)
