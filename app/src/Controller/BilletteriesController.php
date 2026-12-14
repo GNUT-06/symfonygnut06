@@ -36,7 +36,7 @@ class BilletteriesController extends AbstractController
 
         $url = "/v5/organizations/{$this->slugAsso}/forms?formTypes=Event&pageIndex=1&pageSize=100";
         $data_forms = $this->helloAssoApiService->makeApiCall($url);
-        $filteredData = $this->dataFilterAndPaginator->filterAndSortData($data_forms['data']);
+        $filteredData = $this->dataFilterAndPaginator->filterAndSortData(!empty($data_forms) ? $data_forms['data'] : []);
         $paginationResult = $this->dataFilterAndPaginator->paginateData($filteredData, $page);
 
         return $this->render('billetteries/index.html.twig', [
