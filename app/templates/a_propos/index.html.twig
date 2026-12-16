@@ -13,61 +13,7 @@
 
 {% block stylesheets %}
 	{{ parent() }}
-	<style>
-		/* ✅ Focus visible obligatoire WCAG 2.1 AA */
-		.card:focus,
-		a:focus,
-		.btn:focus {
-			outline: 3px solid #F86CF8 !important;
-			outline-offset: 2px !important;
-			box-shadow: 0 0 0 3px rgba(248, 108, 248, 0.5) !important;
-		}
-
-		/* ✅ Amélioration du contraste */
-		.text {
-			color: #ffffff !important;
-		}
-
-		.card-text {
-			color: #e0e0e0 !important;
-			line-height: 1.6 !important;
-		}
-
-		/* ✅ Style pour le nom de l'association avec meilleur contraste */
-		.association-name {
-			color: #FF66CC !important; /* Rose plus clair pour un meilleur contraste */
-			font-weight: bold !important;
-		}
-
-		/* ✅ Amélioration des cartes */
-		.action-card {
-			transition: transform 0.3s ease, box-shadow 0.3s ease;
-			border: 1px solid rgba(255, 255, 255, 0.1);
-		}
-
-		.action-card:hover,
-		.action-card:focus-within {
-			transform: translateY(-5px);
-			box-shadow: 0 8px 25px rgba(248, 108, 248, 0.3);
-		}
-
-		/* ✅ Amélioration de la lisibilité */
-		.president-message {
-			line-height: 1.8 !important;
-			font-size: 1.1rem !important;
-		}
-
-		.card-title {
-			color: #ffffff !important;
-			font-weight: 600 !important;
-		}
-
-		.section-title {
-			color: #ffffff !important;
-			font-weight: 700 !important;
-			margin-bottom: 2rem !important;
-		}
-	</style>
+	{{ encore_entry_link_tags('a_propos_index') }}
 {% endblock %}
 
 {% block body %}
@@ -78,7 +24,7 @@
 		<section class="bg-main w-100 d-flex justify-content-center pt-5 pb-5" role="region" aria-labelledby="qui-sommes-nous">
 			<div class="container row align-items-center justify-content-center g-5">
 				<figure class="col-lg-6 col-12 order-1 order-md-2">
-					<img src="{{ asset('images/webp/immersion-decouverte.webp') }}" class="img-fluid rounded shadow-lg" alt="" aria-hidden="true">
+					<img src="{{ asset('images/webp/immersion-decouverte-gnut06.webp') }}" class="img-fluid rounded shadow-lg" alt="" aria-hidden="true">
 				</figure>
 				<article class="col-lg-6 col-12 order-2 order-md-1">
 					<h1 id="qui-sommes-nous" class="section-title">Qui sommes-nous ?</h1>
@@ -109,7 +55,7 @@
 		<section class="bg-main w-100 d-flex justify-content-center pt-5 pb-5" role="region" aria-labelledby="technologies-innovantes">
 			<div class="container row align-items-center justify-content-center g-5">
 				<figure class="col-lg-6 col-12 text-center">
-					<img src="{{ asset('images/webp/mask.svg') }}" class="img-fluid mb-4" alt="" aria-hidden="true" style="max-width: 300px;">
+					<img src="{{ asset('images/webp/mask.svg') }}" class="img-fluid mb-4 a-propos-mask" alt="" aria-hidden="true">
 					<h2 id="technologies-innovantes" class="section-title text-center">
 						Technologies innovantes
 					</h2>
@@ -147,7 +93,7 @@
 
 					<li class="col-lg-4 col-md-6 col-12 d-flex" aria-labelledby="action-aines">
 						<div class="card text-center text-white bg-black flex-fill action-card" tabindex="0">
-							<img src="{{ asset('images/webp/benevoles-3.webp') }}" class="card-img-top" alt="" aria-hidden="true">
+							<img src="{{ asset('images/webp/nos-actions-rencontres-personnes-agees.webp') }}" class="card-img-top" alt="" aria-hidden="true">
 							<div class="card-body bg-black">
 								<h3 id="action-aines" class="card-title text-start">
 									Rencontres avec les personnes âgées
@@ -164,7 +110,7 @@
 
 					<li class="col-lg-4 col-md-6 col-12 d-flex" aria-labelledby="action-hopitaux">
 						<div class="card text-center text-white bg-black flex-fill action-card" tabindex="0">
-							<img src="{{ asset('images/webp/benevoles-2.webp') }}" class="card-img-top" alt="" aria-hidden="true">
+							<img src="{{ asset('images/webp/nos-actions-visite-des-hopitaux.webp') }}" class="card-img-top" alt="" aria-hidden="true">
 							<div class="card-body bg-black">
 								<h3 id="action-hopitaux" class="card-title text-start">
 									Visite des hôpitaux
@@ -181,7 +127,7 @@
 
 					<li class="col-lg-4 col-md-6 col-12 d-flex" aria-labelledby="action-immersion">
 						<div class="card text-center text-white bg-black flex-fill action-card" tabindex="0">
-							<img src="{{ asset('images/webp/benevoles-1.webp') }}" class="card-img-top" alt="" aria-hidden="true">
+							<img src="{{ asset('images/webp/nos-actions-seances-immersion.webp') }}" class="card-img-top" alt="" aria-hidden="true">
 							<div class="card-body bg-black">
 								<h3 id="action-immersion" class="card-title text-start">
 									Séances d'immersion
@@ -314,7 +260,7 @@
 				</article>
 
 				<figure class="col-lg-6 col-12 text-center order-1 order-lg-2">
-					<img src="{{ asset('images/webp/gerald.webp') }}" class="img-fluid rounded-circle shadow-lg w-75 w-sm-50 w-md-75" style="max-width: 400px;" alt="Portrait de Gérald Col, président fondateur de l'association GNUT 06" role="img">
+					<img src="{{ asset('images/webp/gerald.webp') }}" class="img-fluid rounded-circle shadow-lg w-75 w-sm-50 w-md-75 a-propos-portrait"alt="Portrait de Gérald Col, président fondateur de l'association GNUT 06" role="img">
 					<figcaption class="visually-hidden">
 						Gérald Col, président et fondateur de GNUT 06
 					</figcaption>

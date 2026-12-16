@@ -77,7 +77,7 @@ class AdminDashboardXssTest extends WebTestCase
         // dans l'environnement de test si SLUGASSO n'est pas configure.
         $requestedUrl = $helloAssoApiService->requestedUrls[0] ?? '';
         self::assertStringStartsWith(
-            'https://api.helloasso.com/v5/organizations/',
+            '/v5/organizations/',
             $requestedUrl,
             'Le tableau de bord admin doit recuperer les metadonnees HelloAsso avant le rendu.'
         );

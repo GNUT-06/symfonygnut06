@@ -11,13 +11,15 @@ class HelloAssoAuthService
     private HttpClientInterface $client;
     private string $apiClientId;
     private string $apiClientSecret;
+    private string $helloAssoTokenUrl;
 
-    public function __construct(RequestStack $requestStack, HttpClientInterface $client, string $apiClientId, string $apiClientSecret)
+    public function __construct(RequestStack $requestStack, HttpClientInterface $client, string $apiClientId, string $apiClientSecret, string $helloAssoTokenUrl)
     {
         $this->requestStack = $requestStack;
         $this->client = $client;
         $this->apiClientId = $apiClientId;
         $this->apiClientSecret = $apiClientSecret;
+        $this->helloAssoTokenUrl = $helloAssoTokenUrl;
     }
 
     private function getSession(): SessionInterface
@@ -44,7 +46,7 @@ class HelloAssoAuthService
                 $params['client_secret'] = $this->apiClientSecret;
             }
 
-            $response = $this->client->request('POST', '/oauth2/token', ['body' => $params]);
+            $response = $this->client->request('POST', $this->helloAssoTokenUrl, ['body' => $params]);
             $dataToken = $response->toArray();
 
             $session->set('bearer_token', $dataToken['access_token']);

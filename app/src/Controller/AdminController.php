@@ -31,7 +31,7 @@ class AdminController extends AbstractController
     #[Route('', name: 'admin_dashboard')]
     public function dashboard(): Response
     {
-        $url = "https://api.helloasso.com/v5/organizations/{$this->slugAsso}";
+        $url = "/v5/organizations/{$this->slugAsso}";
         
         $data = $this->helloAssoApiService->makeApiCall($url);
 
@@ -85,7 +85,7 @@ class AdminController extends AbstractController
     }
 
     private function buildApiUrl(string $donnees, string $page, string $formType, string $formSlug, string $tierTypes): string {
-        $baseUrl = "https://api.helloasso.com/v5/organizations/{$this->slugAsso}";
+        $baseUrl = "/v5/organizations/{$this->slugAsso}";
     
         switch ($donnees) {
             case 'orders':
@@ -178,7 +178,7 @@ class AdminController extends AbstractController
     }
 
     private function buildDetailsUrl(string $type, string $id): string {
-        $baseUrl = "https://api.helloasso.com/v5";
+        $baseUrl = "/v5";
         switch ($type) {
             case 'orders':
                 return $baseUrl . "/items/" . $id;

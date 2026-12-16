@@ -34,7 +34,7 @@ class BilletteriesController extends AbstractController
     public function index(int $page): Response
     {
 
-        $url = "https://api.helloasso.com/v5/organizations/{$this->slugAsso}/forms?formTypes=Event&pageIndex=1&pageSize=100";
+        $url = "/v5/organizations/{$this->slugAsso}/forms?formTypes=Event&pageIndex=1&pageSize=100";
         $data_forms = $this->helloAssoApiService->makeApiCall($url);
         $filteredData = $this->dataFilterAndPaginator->filterAndSortData($data_forms['data']);
         $paginationResult = $this->dataFilterAndPaginator->paginateData($filteredData, $page);
@@ -51,7 +51,7 @@ class BilletteriesController extends AbstractController
     #[Route('/{formType}/{slug}', name: 'app_billetteries_detail')]
     public function detail(string $formType, string $slug, Request $request): Response
     {
-        $url = "https://api.helloasso.com/v5/organizations/{$this->slugAsso}/forms/" . $formType . "/" . $slug . "/public";
+        $url = "/v5/organizations/{$this->slugAsso}/forms/" . $formType . "/" . $slug . "/public";
 
         $data_form = $this->helloAssoApiService->makeApiCall($url);
 
