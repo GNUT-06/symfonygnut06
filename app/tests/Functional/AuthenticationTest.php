@@ -4,6 +4,7 @@ namespace App\Tests\Functional;
 
 use KnpU\OAuth2ClientBundle\Client\ClientRegistry;
 use KnpU\OAuth2ClientBundle\Client\OAuth2ClientInterface;
+use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 
 /**
@@ -71,6 +72,29 @@ class AuthenticationTest extends WebTestCase
         $this->submitLogin('nobody@test.com', 'Whatever1!');
 
         $this->assertResponseRedirects('/login');
+    }
+
+    public function testPasswordLoginIsThrottledAfterFiveFailures(): void
+    {
+        $cache = static::getContainer()->get('cache.rate_limiter');
+        self::assertInstanceOf(CacheItemPoolInterface::class, $cache);
+        $cache->clear();
+
+        $email = 'throttled@test.com';
+        $password = 'RealPassword1!';
+        $this->createUser($email, $password);
+
+        for ($attempt = 0; $attempt < 5; ++$attempt) {
+            $this->submitLogin($email, 'WrongPassword!');
+            $this->assertResponseRedirects('/login');
+        }
+        $this->client->followRedirect();
+        $this->assertSelectorTextContains('.alert-danger[role="alert"]', 'Identifiants invalides.');
+
+        $this->submitLogin($email, $password);
+        $this->assertResponseRedirects('/login');
+        $this->client->followRedirect();
+        $this->assertSelectorTextContains('.alert-danger[role="alert"]', 'Plusieurs tentatives de connexion ont échoué');
     }
 
     public function testLogoutRedirects(): void

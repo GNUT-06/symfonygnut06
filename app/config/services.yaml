@@ -81,6 +81,12 @@ services:
             - '../src/Application/Command/*Command.php'
             - '../src/Application/Query/*Query.php'
 
+    Symfony\Component\Security\Http\RateLimiter\DefaultLoginRateLimiter:
+        arguments:
+            $globalFactory: '@limiter.password_login_by_ip'
+            $localFactory: '@limiter.password_login_by_account_and_ip'
+            $secret: '%kernel.secret%'
+
     # CQRS - Query Bus Configuration
     App\Application\Query\QueryBus:
         arguments:
